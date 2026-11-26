@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Sistema móvil de verificación de identidad mediante comparación biométrica facial
 
 Código base del proyecto de título. Sigue la arquitectura de la propuesta:
@@ -8,8 +7,13 @@ en base de datos y envía notificaciones por correo.
 
 ```
 identidad-app/
-├── backend/     API (FastAPI) + reconocimiento facial + base de datos + scheduler + correo
-└── mobile/      App móvil (Kivy/KivyMD) que consume la API
+├── src/
+│   ├── backend/   API (FastAPI) + reconocimiento facial + base de datos + scheduler + correo
+│   └── mobile/    App móvil (Kivy/KivyMD) que consume la API
+├── maquinasVirtuales/   No aplica: no se usa Docker ni máquinas virtuales (ver su README)
+├── Fase 1/  Fase 2/  Fase 3/   Evidencias y entregables de la asignatura APT
+├── LICENSE
+└── README.md
 ```
 
 ## 1. Backend
@@ -17,7 +21,7 @@ identidad-app/
 ### Instalación
 
 ```bash
-cd backend
+cd src/backend
 python3 -m venv venv
 source venv/bin/activate          # en Windows: venv\Scripts\activate
 pip install -r requirements.txt
@@ -48,7 +52,8 @@ Por defecto `APP_SMTP_ENABLED=False`, así que los correos no se envían de
 verdad: solo quedan en el log del servidor. Es útil para probar todo el
 flujo sin configurar una cuenta SMTP. Cuando quieras que se envíen
 correos reales, pon `APP_SMTP_ENABLED=True` y completa los datos SMTP
-(por ejemplo, una cuenta de Gmail con una "contraseña de aplicación").
+(por ejemplo, una cuenta de Gmail con una "contraseña de aplicación", o
+un proveedor de envío transaccional como Brevo).
 
 ### Ejecutar
 
@@ -107,7 +112,7 @@ vez de fallar.
 ### Instalación
 
 ```bash
-cd mobile
+cd src/mobile
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
@@ -140,6 +145,10 @@ buildozer android debug
 
 Esto genera un `.apk` en `mobile/bin/`. Requiere tener instalado el SDK
 de Android (buildozer lo descarga la primera vez, puede tardar bastante).
+Se recomienda restringir la compilación a una sola arquitectura
+(`android.archs = arm64-v8a` en `buildozer.spec`) para evitar un problema
+conocido de python-for-android al compilar varias arquitecturas en la
+misma ejecución.
 
 ### Pantallas
 
@@ -162,7 +171,28 @@ de Android (buildozer lo descarga la primera vez, puede tardar bastante).
 - El acceso está disponible 24/7: la verificación de identidad no
   depende de ningún horario.
 
-## 4. Próximos pasos sugeridos
+## 4. Datos sensibles y protección de la información biométrica
+
+Este sistema procesa fotografías de rostros, que corresponden a datos
+biométricos y por lo tanto a **datos personales sensibles** bajo la Ley
+19.628 sobre Protección de la Vida Privada (Chile). En consecuencia:
+
+- Las fotografías de referencia y las selfies de verificación se
+  almacenan únicamente en la base de datos local (SQLite) del backend,
+  sin enviarse a ningún servicio de terceros ni a la nube.
+- El acceso a la base de datos y a las imágenes requiere acceso directo
+  al servidor donde corre el backend; no existe una API pública que
+  exponga las imágenes crudas de las personas registradas.
+- El sistema no realiza identificación 1:N (no compara una foto nueva
+  contra toda la base de datos), lo que limita el uso de los datos
+  biométricos estrictamente al propósito declarado: verificar la
+  identidad de una persona ya identificada por otro medio (su correo).
+- Como trabajo futuro, se recomienda incorporar cifrado en reposo para
+  las imágenes almacenadas y una política explícita de retención y
+  eliminación de datos biométricos, conforme a los principios de
+  finalidad y proporcionalidad de la Ley 19.628.
+
+## 5. Próximos pasos sugeridos
 
 - Afinar el umbral de decisión (`APP_FACE_MATCH_THRESHOLD`) con fotos
   reales de prueba, y medir exactitud / FAR / FRR como se documentó en
@@ -171,74 +201,11 @@ de Android (buildozer lo descarga la primera vez, puede tardar bastante).
   (el embedding de un motor no es compatible con el del otro — por eso
   se guarda `embedding_backend` junto a cada persona).
 - Agregar la prueba de vida (liveness) mencionada como objetivo opcional.
-=======
-AVISO
-
-Nombre del proyecto: AVISO — Verificación de identidad mediante biometría facial
-
-Descripción: Sistema de control de acceso que verifica la identidad de una persona comparando, en el momento, una fotografía capturada en vivo (selfie) con una fotografía de referencia registrada previamente. Si ambas imágenes corresponden a la misma persona, se otorga el acceso; en caso contrario, se deniega. El objetivo es reemplazar métodos tradicionales de control de acceso (tarjetas, revisión visual de un guardia) por una verificación automática y trazable.
-
-Tecnologías utilizadas (lenguajes, frameworks, base de datos, cloud):
-
-Lenguaje: Python 3.12
-Backend: FastAPI, SQLAlchemy, APScheduler
-Reconocimiento facial: face_recognition / dlib (motor principal), OpenCV (respaldo y procesamiento de imágenes)
-Aplicación móvil: Kivy, KivyMD (Material Design)
-Base de datos: SQLite
-Cloud: no se utiliza infraestructura cloud; el sistema corre de forma local/on-premise (backend y app móvil en la misma red)
-
-Instrucciones para ejecutar el proyecto localmente:
-
-Backend:
-
-bash
-cd backend
-python -m venv venv
-venv\Scripts\Activate.ps1   # Windows
-pip install -r requirements.txt
-uvicorn app.main:app --reload
-
-La API queda disponible en http://127.0.0.1:8000 (documentación interactiva en /docs).
-
-Aplicación móvil:
-
-bash
-cd mobile
-python -m venv venv
-venv\Scripts\Activate.ps1   # Windows
-pip install -r requirements.txt
-python main.py
-
-El backend debe estar corriendo antes de iniciar la aplicación móvil, ya que esta se conecta a http://127.0.0.1:8000.
-
-Integrantes del equipo con sus roles:
-
-Sylvain Delice — Desarrollador full stack (backend, aplicación móvil e integración). Proyecto individual.
-
-Metodología de trabajo del equipo (Scrum, Kanban, DevOps, etc.): Desarrollo incremental, organizado en las tres fases de la asignatura de Portafolio de Título (Fase 1: definición y planificación; Fase 2: desarrollo del backend y luego de la aplicación móvil, integrando y probando cada módulo; Fase 3: pruebas finales, ajustes y documentación). El avance se gestiona mediante un tablero personal tipo Kanban (por hacer / en progreso / hecho), dado que el proyecto es desarrollado por un solo integrante.
-
-Arquitectura de la solución (descripción o diagrama):
-
-[App móvil - Kivy/KivyMD]
-        |
-        |  HTTP (REST)
-        v
-[Backend - FastAPI]
-        |
-        |--- [Motor de reconocimiento facial: face_recognition / OpenCV]
-        |
-        v
-[Base de datos - SQLite]
-
-La aplicación móvil captura las fotografías (registro y verificación) desde la cámara del dispositivo y las envía al backend mediante peticiones REST. El backend gestiona el registro de personas, ejecuta la comparación biométrica facial, registra los eventos de entrada/salida en la base de datos SQLite, y expone el historial de eventos. Un proceso programado (APScheduler) se encarga de las notificaciones automáticas por correo.
-
-
-
-
-
-## Demostración en video
+- Incorporar una verificación de duplicidad de identidad (1:N) en el
+  registro, comparando la fotografía nueva contra todas las ya
+  almacenadas, para impedir que una misma persona se registre dos veces
+  bajo correos distintos.
 
 ## Demostración en video
 
 Video de demostración del sistema funcionando (registro y verificación de identidad): [Ver video en Google Drive](https://drive.google.com/file/d/1FcV4BeSyaKFWJgUs0WopcBJQDMWukKHr/view?usp=sharing)
->>>>>>> e95984feb3a935d33d5695b8099e59318c16b2ee
