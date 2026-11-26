@@ -1,0 +1,15 @@
+CORRECCIÓN DE CÁMARA
+
+Se modificaron mobile/main.py y mobile/identidad.kv.
+Ahora solo se enciende la cámara de la pantalla activa y se apaga al salir.
+La aplicación muestra un aviso cuando no recibe imagen.
+
+EN WINDOWS:
+1. Abra Configuración > Privacidad y seguridad > Cámara.
+2. Active el acceso a la cámara y permita que las aplicaciones de escritorio accedan.
+3. Cierre Zoom, Teams y cualquier otra aplicación que use la cámara.
+4. En una terminal, dentro de mobile, ejecute: python main.py
+5. Si aún no funciona, compruebe que la cámara abre en la aplicación Cámara de Windows.
+
+IMPORTANTE: Esta corrección resuelve el conflicto entre las dos cámaras de la app.
+No se ha probado con una cámara física en este entorno.
